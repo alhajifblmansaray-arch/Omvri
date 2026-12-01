@@ -25,7 +25,11 @@ body {
   font-weight: 300;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* clip, not hidden: hidden would make the body its own scroll container
+     (html clips too, so nothing passes up to the window) and every
+     position: sticky element on the site would stop pinning */
   overflow-x: hidden;
+  overflow-x: clip;
   /* stop iOS from inflating text when the phone is turned sideways */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -448,5 +452,548 @@ h1, h2, h3, h4 {
   }
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Founder story. Long-form page told as the reader scrolls. Most effects read
+   --p, a 0 to 1 scroll position written by useScrollProgress, so they follow
+   the finger exactly instead of playing on a timer.
+   --------------------------------------------------------------------------- */
+.founder {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+/* reading progress, a gold hairline across the very top of the screen */
+.story-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 55;
+  background: var(--gold-bright);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  pointer-events: none;
+}
+
+/* chapter rail, large screens. Difference blending keeps it legible over the
+   white pages, the dark chapters and the photos alike. */
+.story-rail {
+  position: fixed;
+  right: 1.1rem;
+  top: 50%;
+  z-index: 40;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  transform: translateY(-50%) translateX(12px);
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  color: #fff;
+  transition: opacity 600ms var(--ease-signature), transform 600ms var(--ease-signature);
+}
+.story-rail.is-on {
+  opacity: 1;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+.story-rail a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.2rem 0;
+  text-decoration: none;
+  color: inherit;
+}
+.rail-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.95rem;
+  min-width: 1.75rem;
+  white-space: nowrap;
+  text-align: right;
+  opacity: 0.45;
+  transition: opacity 400ms var(--ease-signature);
+}
+.rail-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 400ms var(--ease-signature), transform 400ms var(--ease-signature);
+}
+.story-rail a.is-active .rail-num,
+.story-rail a:hover .rail-num {
+  opacity: 1;
+}
+/* the current chapter gets a short rule; names show on hover only, so the
+   rail stays a slim column of numerals clear of the text */
+.rail-num::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 0;
+  height: 1px;
+  margin-right: 0;
+  background: currentColor;
+  transition: width 400ms var(--ease-signature), margin 400ms var(--ease-signature);
+}
+.story-rail a.is-active .rail-num::before {
+  width: 0.9rem;
+  margin-right: 0.4rem;
+}
+.story-rail a:hover .rail-label,
+.story-rail a:focus-visible .rail-label {
+  opacity: 1;
+  transform: none;
+}
+
+/* words rising from behind their own baseline */
+.rise-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.06em 0.14em;
+  margin: 0 -0.06em -0.14em;
+}
+.rise-w > span {
+  display: inline-block;
+  transform: translateY(112%);
+  transition: transform 1100ms var(--ease-out);
+}
+.rise.is-in .rise-w > span {
+  transform: none;
+}
+
+/* block reveals */
+.fx-up {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 900ms var(--ease-out) var(--d, 0ms), transform 1100ms var(--ease-out) var(--d, 0ms);
+}
+.fx-up.is-in {
+  opacity: 1;
+  transform: none;
+}
+/* the wipe sits on the photo, not the frame: a fully clipped element never
+   counts as on screen, so the frame itself would never be told to open */
+.fx-clip > img {
+  clip-path: inset(0 0 100% 0);
+  transform: scale(1.2);
+  transition: clip-path 1300ms var(--ease-io) var(--d, 0ms), transform 1900ms var(--ease-out) var(--d, 0ms);
+}
+.fx-clip.is-in > img {
+  clip-path: inset(0);
+  transform: none;
+}
+.fx-rule {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1400ms var(--ease-out) var(--d, 0ms);
+}
+.fx-rule.is-in {
+  transform: none;
+}
+
+.eyebrow-rule {
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  background: var(--gold-bright);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 900ms var(--ease-out) 150ms;
+}
+.is-in > .eyebrow-rule {
+  transform: none;
+}
+
+/* words that light as they are scrolled through */
+.lit {
+  --lit: calc((var(--p, 0) - var(--a)) / (var(--b) - var(--a)));
+}
+.lit-w {
+  opacity: clamp(0.16, calc((var(--lit) - var(--i)) * 9 + 0.16), 1);
+  transition: opacity 180ms linear;
+}
+.lit-em {
+  font-style: italic;
+  color: var(--gold-bright);
+}
+
+/* photos drifting slower than the page */
+.plx {
+  transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * var(--amt, 12%)), 0) scale(1.18);
+  will-change: transform;
+}
+
+/* opening */
+.hero-rule {
+  display: block;
+  width: 2.75rem;
+  height: 1px;
+  background: var(--gold-bright);
+  transform-origin: 0 50%;
+  animation: storyRule 1000ms var(--ease-out) 100ms both;
+}
+.hero-frame {
+  animation: storyFrame 1500ms var(--ease-io) 200ms both;
+}
+.hero-frame img {
+  animation: storySettle 2600ms var(--ease-out) 200ms both;
+}
+.scroll-cue {
+  position: relative;
+  display: block;
+  width: 3rem;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(23, 22, 26, 0.15);
+}
+.scroll-cue::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  animation: storyCue 2.4s var(--ease-io) infinite;
+}
+@keyframes storyRule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes storyFrame {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes storySettle {
+  from { transform: scale(1.25); }
+  to { transform: scale(1); }
+}
+@keyframes storyCue {
+  0% { transform: translateX(-100%); }
+  55% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+
+/* I. the fit */
+.fit {
+  --grow: min(1, calc(var(--p, 0) / 0.4));
+}
+.ruler-ticks {
+  /* 25 ticks, one every three inches of 6'3" */
+  background: repeating-linear-gradient(to top, rgba(23, 22, 26, 0.35) 0 1px, transparent 1px calc(100% / 25));
+  -webkit-mask: linear-gradient(to left, #000 60%, transparent);
+  mask: linear-gradient(to left, #000 60%, transparent);
+}
+.ruler-fill {
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--grow));
+}
+.ruler-mark {
+  bottom: calc(var(--grow) * 100%);
+  margin-right: -4px;
+}
+.fit-color {
+  clip-path: inset(calc((1 - var(--grow)) * 100%) 0 0 0);
+}
+.fit-step {
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(5px);
+  pointer-events: none;
+  transition: opacity 650ms var(--ease-signature), transform 900ms var(--ease-out), filter 650ms var(--ease-signature);
+}
+.fit-step.is-past {
+  transform: translateY(-28px);
+}
+.fit-step.is-on {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  pointer-events: auto;
+}
+.fit-note {
+  opacity: 0.12;
+  transform: translateX(-10px);
+  transition: opacity 700ms var(--ease-signature), transform 900ms var(--ease-out);
+}
+.fit-note.is-on {
+  opacity: 1;
+  transform: none;
+}
+.fit-note-rule {
+  display: block;
+  height: 1px;
+  margin-top: 0.75rem;
+  background: repeating-linear-gradient(to right, var(--gold-bright) 0 6px, transparent 6px 10px);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1100ms var(--ease-out) 200ms;
+}
+.fit-note.is-on .fit-note-rule {
+  transform: none;
+}
+/* the i in "missing" goes missing, leaving its space behind */
+.missing-gap {
+  display: inline-block;
+  transition: opacity 1200ms var(--ease-signature) 900ms, transform 1400ms var(--ease-out) 900ms;
+}
+.fit-step.is-on .missing-gap {
+  opacity: 0;
+  transform: translateY(-0.35em);
+}
+
+/* II. the rack: identical prints, and one that steps forward */
+.same {
+  --t: clamp(0, calc((var(--p, 0) - 0.34) / 0.24), 1);
+}
+.same-tile {
+  position: relative;
+  opacity: calc(0.55 - var(--t) * 0.43);
+  transform: translateY(calc(var(--t) * var(--k) * 5px)) scale(calc(1 - var(--t) * 0.08));
+}
+.same-tile img {
+  filter: grayscale(1) brightness(0.75) contrast(0.9);
+}
+.same-tile.is-one {
+  z-index: 1;
+  opacity: 1;
+  transform: translateY(calc(var(--t) * -12px)) scale(calc(1 + var(--t) * 0.24));
+  box-shadow:
+    0 0 0 calc(var(--t) * 1px) var(--gold-bright),
+    0 30px 60px -24px rgba(0, 0, 0, calc(var(--t) * 0.8));
+}
+.same-tile.is-one img {
+  filter: grayscale(calc(1 - var(--t))) brightness(calc(0.75 + var(--t) * 0.25)) contrast(calc(0.9 + var(--t) * 0.1));
+}
+
+/* III. the answer: the lights come on from a single point */
+.answer {
+  --w: clamp(0, calc((var(--p, 0) - 0.06) / 0.5), 1);
+  --c: clamp(0, calc((var(--p, 0) - 0.38) / 0.3), 1);
+}
+.answer-light {
+  clip-path: circle(calc(var(--w) * 75%) at 50% 55%);
+}
+.answer-seed {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 9999px;
+  background: var(--gold-bright);
+  box-shadow: 0 0 0 10px rgba(184, 146, 87, 0.14), 0 0 48px 12px rgba(184, 146, 87, 0.35);
+  animation: storySeed 2.6s ease-in-out infinite;
+}
+.answer-copy {
+  opacity: var(--c);
+  transform: translateY(calc((1 - var(--c)) * 48px)) scale(calc(0.96 + var(--c) * 0.04));
+}
+@keyframes storySeed {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.5); opacity: 1; }
+}
+
+/* only the beginning: the row of suits slides sideways */
+.begin-track {
+  transform: translate3d(calc(var(--p, 0) * var(--dist, 0px) * -1), 0, 0);
+  will-change: transform;
+}
+
+/* IV. the meaning */
+.meaning-img {
+  clip-path: inset(100% 0 0 0);
+  transform: scale(1.14);
+  transition: clip-path 1100ms var(--ease-io), transform 1700ms var(--ease-out);
+}
+.meaning-img.is-on {
+  clip-path: inset(0);
+  transform: none;
+}
+.meaning-word {
+  opacity: 0;
+  transform: translateY(0.4em);
+  filter: blur(8px);
+  transition: opacity 600ms var(--ease-signature), transform 900ms var(--ease-out), filter 600ms var(--ease-signature);
+}
+.meaning-word.is-past {
+  transform: translateY(-0.4em);
+}
+.meaning-word.is-on {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* V. the instinct: a line that draws as it is read */
+.instinct-track,
+.instinct-fill {
+  position: absolute;
+  left: 5px;
+  top: 0.5rem;
+  bottom: 0;
+  width: 1px;
+}
+.instinct-track {
+  background: rgba(23, 22, 26, 0.12);
+}
+.instinct-fill {
+  background: var(--gold-bright);
+  transform-origin: 50% 0;
+  transform: scaleY(clamp(0, calc((var(--p, 0) - 0.18) / 0.45), 1));
+}
+.instinct-dot {
+  position: absolute;
+  left: calc(-2.25rem + 1px);
+  top: 0.15rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 1px solid rgba(23, 22, 26, 0.25);
+  transition: background-color 600ms var(--ease-signature) 300ms, border-color 600ms var(--ease-signature) 300ms, box-shadow 600ms var(--ease-signature) 300ms;
+}
+@media (min-width: 768px) {
+  .instinct-dot {
+    left: calc(-3.5rem + 1px);
+  }
+}
+.instinct-node.is-in .instinct-dot {
+  background: var(--gold-bright);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 6px rgba(184, 146, 87, 0.15);
+}
+
+/* VI. the name: letters land one by one, then the A turns over into a V */
+.name-l {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(40%) rotate(calc((var(--n) - 2) * 4deg));
+  filter: blur(10px);
+  transition:
+    opacity 900ms var(--ease-signature) calc(var(--n) * 110ms),
+    transform 1200ms var(--ease-out) calc(var(--n) * 110ms),
+    filter 900ms var(--ease-signature) calc(var(--n) * 110ms);
+}
+.name-word.is-in .name-l {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.flip {
+  display: inline-block;
+  perspective: 700px;
+}
+.flip-inner {
+  display: inline-grid;
+  transform-style: preserve-3d;
+  transition: transform 1200ms var(--ease-io) 1500ms;
+}
+.flip-face {
+  grid-area: 1 / 1;
+  text-align: center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateX(180deg);
+}
+.name-word.is-in .flip-inner {
+  transform: rotateX(180deg);
+}
+.name-from {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 900ms var(--ease-signature) 2500ms, transform 900ms var(--ease-out) 2500ms;
+}
+.name-word.is-in .name-from {
+  opacity: 1;
+  transform: none;
+}
+
+/* VII. the signature, set letter by letter */
+.sig-l {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.3em);
+  filter: blur(6px);
+  transition: opacity 700ms var(--ease-signature), transform 900ms var(--ease-out), filter 700ms var(--ease-signature);
+}
+.sig.is-in .sig-l {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* a quiet outlined button for dark panels */
+.btn-ghost {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+@media (hover: hover) {
+  .btn-ghost:hover {
+    border-color: rgba(255, 255, 255, 0.75);
+    transform: translateY(-2px);
+  }
+}
+.btn-ghost:active {
+  background: var(--gold);
+  border-color: var(--gold);
+  transform: translateY(1px);
+}
+
+/* reduced motion: everything arrives already in place. Scroll-driven states
+   (the measuring tape, the lit words, the changing word) still follow the
+   reader, but nothing drifts, wipes or blurs on its own. */
+@media (prefers-reduced-motion: reduce) {
+  .rise-w > span,
+  .fx-up,
+  .fx-clip > img,
+  .fx-rule,
+  .eyebrow-rule,
+  .name-l,
+  .name-from,
+  .sig-l,
+  .fit-step,
+  .fit-note,
+  .flip-inner,
+  .meaning-word {
+    transition: none !important;
+    filter: none !important;
+  }
+  .rise-w > span,
+  .fx-up,
+  .fx-clip > img,
+  .fx-rule,
+  .eyebrow-rule,
+  .name-l,
+  .name-from,
+  .sig-l {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .fx-clip > img {
+    clip-path: none !important;
+  }
+  .hero-rule,
+  .hero-frame,
+  .hero-frame img,
+  .scroll-cue::after,
+  .answer-seed {
+    animation: none !important;
+  }
+  .plx {
+    transform: none !important;
+    will-change: auto;
+  }
+  .meaning-img {
+    transition: none !important;
   }
 }

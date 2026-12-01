@@ -16,6 +16,7 @@ const cols = [
     title: 'Atelier',
     links: [
       ['The House', '/house'],
+      ['The Founder', '/founder'],
       ['How to Measure', '/measurement-guide'],
       ['My Wardrobe', '/account'],
       ['Track an Order', '/track'],

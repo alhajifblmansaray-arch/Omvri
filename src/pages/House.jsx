@@ -45,6 +45,13 @@ export default function House() {
           for nobody, was good enough for anybody. Every garment in the house starts as a bolt of
           cloth and a set of twelve numbers, and becomes something that belongs to one person only.
         </p>
+        <Link
+          to="/founder"
+          className="reveal inline-block mt-8 py-2 text-[11px] tracking-[0.18em] uppercase text-obsidian-900 border-b border-gold/60 hover:border-obsidian-900 transition-colors duration-450"
+          style={{ animationDelay: '260ms' }}
+        >
+          Read the founder's story →
+        </Link>
       </section>
 
       {/* craft band */}

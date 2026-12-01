@@ -17,6 +17,7 @@ import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import MeasurementGuide from './pages/MeasurementGuide'
 import House from './pages/House'
+import Founder from './pages/Founder'
 import Lookbook from './pages/Lookbook'
 import Contact from './pages/Contact'
 import FAQ from './pages/FAQ'
@@ -53,6 +54,7 @@ function App() {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/order/:id" element={<OrderConfirmation />} />
               <Route path="/house" element={<House />} />
+              <Route path="/founder" element={<Founder />} />
               <Route path="/lookbook" element={<Lookbook />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/faq" element={<FAQ />} />
