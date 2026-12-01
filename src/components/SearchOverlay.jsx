@@ -8,7 +8,7 @@ const pageLinks = [
   { label: 'The Featured Edit', to: '/featured' },
   { label: 'How to Measure', to: '/measurement-guide' },
   { label: 'Lookbook', to: '/lookbook' },
-  { label: 'The House', to: '/house' },
+  { label: 'Founder Story', to: '/founder' },
   { label: 'Track an Order', to: '/track' },
   { label: 'Contact the Atelier', to: '/contact' },
   { label: 'FAQ', to: '/faq' },

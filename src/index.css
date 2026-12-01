@@ -460,7 +460,9 @@ h1, h2, h3, h4 {
    --p, a 0 to 1 scroll position written by useScrollProgress, so they follow
    the finger exactly instead of playing on a timer.
    --------------------------------------------------------------------------- */
-.founder {
+/* the story pieces are used on the home page too, so their easings live on
+   the root rather than on the founder page */
+:root {
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.7, 0, 0.2, 1);
 }
@@ -929,6 +931,38 @@ h1, h2, h3, h4 {
   opacity: 1;
   transform: none;
   filter: none;
+}
+
+/* The House on the home page: belief cards that pin one under another and
+   pile up like a deck. --t (0 to 1) is how far the next card has slid over
+   this one; the covered card settles back and dims a touch. */
+.belief-slot {
+  position: sticky;
+  top: calc(5rem + var(--i) * 1rem);
+  margin-bottom: 12vh;
+}
+.belief-slot:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 768px) {
+  .belief-slot {
+    top: calc(6.5rem + var(--i) * 1.25rem);
+    margin-bottom: 16vh;
+  }
+}
+.belief-card {
+  position: relative;
+  transform-origin: 50% 0;
+  transform: scale(calc(1 - var(--t, 0) * 0.05));
+}
+.belief-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ink);
+  opacity: calc(var(--t, 0) * 0.1);
+  pointer-events: none;
 }
 
 /* a quiet outlined button for dark panels */

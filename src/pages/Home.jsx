@@ -5,6 +5,7 @@ import { formatMoney } from '../lib/currency'
 import { lookbook, craft } from '../data/content'
 import Stars, { ratingFor } from '../components/Stars'
 import Testimonials from '../components/Testimonials'
+import TheHouse from '../components/TheHouse'
 
 // Fisher-Yates, so every frame has an equal chance of showing. A random sort
 // comparator would bias the result toward the original order.
@@ -87,17 +88,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* editorial intro */}
-      <section id="about" className="max-w-[900px] mx-auto px-6 pb-16 md:pb-28 text-center">
-        <h2 className="font-display text-3xl md:text-4xl text-obsidian-900 mb-6 leading-snug">
-          Every stitch placed by hand, every measurement taken in person.
-        </h2>
-        <p className="text-obsidian-600 text-base leading-relaxed max-w-[560px] mx-auto">
-          Omvri works with a small circle of mills across Italy and England, cutting each
-          garment to the individual, not the size chart. The result is a suit that fits
-          the way a bespoke suit should: like it was never made for anyone else.
-        </p>
-      </section>
+      {/* the house: statement, numbers and beliefs (this was its own page) */}
+      <TheHouse />
 
       {/* weddings and parties, copy sits in the banner's open left side */}
       <section className="relative mx-3 sm:mx-4 md:mx-10 my-6 md:my-10 rounded-[1.25rem] sm:rounded-3xl overflow-hidden panel-raise bg-[#e9e1d6]">
@@ -168,10 +160,10 @@ export default function Home() {
             satisfied, which takes longer than you would think.
           </p>
           <Link
-            to="/house"
+            to="/founder"
             className="btn btn-outline"
           >
-            Inside the House
+            The Founder's Story
           </Link>
         </div>
       </section>

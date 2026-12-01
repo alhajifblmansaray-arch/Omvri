@@ -9,7 +9,6 @@ const menuLinks = [
   ['Featured', '/featured'],
   ['Collections', '/collections'],
   ['Lookbook', '/lookbook'],
-  ['The House', '/house'],
   ['The Founder', '/founder'],
   ['My Wardrobe', '/account'],
 ]

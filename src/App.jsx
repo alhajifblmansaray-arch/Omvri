@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import BrandMark from './components/BrandMark'
@@ -16,7 +16,6 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import MeasurementGuide from './pages/MeasurementGuide'
-import House from './pages/House'
 import Founder from './pages/Founder'
 import Lookbook from './pages/Lookbook'
 import Contact from './pages/Contact'
@@ -27,11 +26,15 @@ import Account from './pages/Account'
 import TrackOrder from './pages/TrackOrder'
 import NotFound from './pages/NotFound'
 
+// New page: start at the top. A link with a #section (the old /house address
+// now lands on /#about) goes straight to that section instead.
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
   return null
 }
 
@@ -53,7 +56,7 @@ function App() {
               <Route path="/cart" element={<Cart />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/order/:id" element={<OrderConfirmation />} />
-              <Route path="/house" element={<House />} />
+              <Route path="/house" element={<Navigate to="/#about" replace />} />
               <Route path="/founder" element={<Founder />} />
               <Route path="/lookbook" element={<Lookbook />} />
               <Route path="/contact" element={<Contact />} />
