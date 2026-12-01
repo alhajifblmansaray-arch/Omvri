@@ -63,7 +63,7 @@ export default function Home() {
                     src={p.hero}
                     alt={p.name}
                     className={`w-full h-full object-cover transition-transform duration-[700ms] ease-signature group-hover:scale-105 ${
-                      p.id === 'vesper-ivory' ? 'object-[center_14%]' : 'object-top'
+                      p.heroFocus || 'object-top'
                     }`}
                   />
                 </div>

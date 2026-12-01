@@ -248,7 +248,7 @@ export default function ProductDetail() {
                     src={p.hero}
                     alt={p.name}
                     loading="lazy"
-                    className="w-full h-full object-cover object-top transition-transform duration-700 ease-signature group-hover:scale-[1.04]"
+                    className={`w-full h-full object-cover ${p.heroFocus || 'object-top'} transition-transform duration-700 ease-signature group-hover:scale-[1.04]`}
                   />
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
@@ -355,7 +355,7 @@ function MobileGallery({ gallery, name }) {
               alt={shot.caption || `${name}, view ${n + 1}`}
               loading={n > 1 ? 'lazy' : undefined}
               draggable="false"
-              className="w-full h-full object-cover select-none"
+              className={`w-full h-full object-cover ${shot.focus || 'object-center'} select-none`}
             />
           </div>
         ))}

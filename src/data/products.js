@@ -13,25 +13,29 @@ export const products = [
     slug: 'meridian-charcoal',
     tone: '#1c1c1e',
     category: 'evening',
-    descriptor: 'One button peak lapel · Black tie',
+    descriptor: 'One button shawl collar · Black tie',
     swatch: `${look('black')}/cuff-1.jpg`,
     spec: {
       'Best for': 'Black tie, galas, and the wedding you are standing up in rather than attending.',
       'Feels like': 'Dry and fine in the hand, with almost no weight to it. Cool to wear under lights.',
       'Sits': 'Close through the chest, one button, clean break over the shoe.',
-      'The cloth': 'Charcoal wool twill from Loro Piana in Biella, with a satin faced lapel and covered buttons.',
-      'Good to know': 'Satin does not take a press the way wool does. Steam the lapel, never iron it.',
+      'The cloth': 'Charcoal wool twill from Loro Piana in Biella, with a satin faced shawl collar and covered buttons.',
+      'Good to know': 'Satin does not take a press the way wool does. Steam the collar, never iron it.',
     },
-    hero: `${look('black')}/full-1.jpg`,
+    // shot on the grand staircase below the Château Laurier, Ottawa. Full
+    // length frames keep their feet when cropped, hence focus: bottom.
+    hero: `${look('meridian')}/full-1.jpg`,
+    heroFocus: 'object-bottom',
     gallery: [
-      { src: `${look('black')}/full-1.jpg`, caption: null, type: 'full' },
-      { src: `${look('black')}/torso-1.jpg`, caption: 'Satin Shawl · Bow tie, pleated bib and a hand set pocket square.', type: 'detail' },
-      { src: `${look('black')}/walk-1.jpg`, caption: null, type: 'styled' },
-      { src: `${look('black')}/cuff-1.jpg`, caption: 'Working Cuffs · Satin covered buttons, hand stitched OMVRI tab.', type: 'detail' },
-      { src: `${look('black')}/back-2.jpg`, caption: null, type: 'full' },
+      { src: `${look('meridian')}/full-1.jpg`, caption: null, type: 'full', focus: 'object-bottom' },
+      { src: `${look('meridian')}/torso-1.jpg`, caption: 'Satin Shawl · One covered button, satin faced shawl collar and a black silk bow tie.', type: 'detail' },
+      { src: `${look('meridian')}/walk-1.jpg`, caption: null, type: 'styled', focus: 'object-bottom' },
+      { src: `${look('meridian')}/styled-1.jpg`, caption: null, type: 'styled' },
+      { src: `${look('meridian')}/portrait-1.jpg`, caption: null, type: 'styled' },
+      { src: `${look('meridian')}/stairs-1.jpg`, caption: null, type: 'full', focus: 'object-bottom' },
     ],
     description:
-      'A one button peak lapel tuxedo in deep charcoal wool, built for the room that calls for restraint over spectacle. Satin facing, finished by hand throughout.',
+      'A one button shawl collar tuxedo in deep charcoal wool, built for the room that calls for restraint over spectacle. Satin facing, finished by hand throughout.',
   },
   {
     id: 'solstice-navy',
@@ -109,6 +113,7 @@ export const products = [
       'Good to know': 'It photographs darker than it wears. In daylight the colour moves toward oxblood.',
     },
     hero: `${look('burgundy')}/stool-1.jpg`,
+    heroFocus: 'object-[center_14%]',
     gallery: [
       { src: `${look('burgundy')}/stool-1.jpg`, caption: null, type: 'full' },
       { src: `${look('burgundy')}/front-1.jpg`, caption: null, type: 'styled' },

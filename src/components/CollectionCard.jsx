@@ -11,6 +11,8 @@ const HOLD_MS = 1600
 
 export default function CollectionCard({ product, index = 0 }) {
   const shots = product.gallery.map((g) => g.src)
+  // per photo crop: most keep the top of the frame, full length shots keep the feet
+  const focusOf = (n) => product.gallery[n]?.focus || 'object-top'
   const rating = ratingFor(product.id)
   const canHover = useCanHover()
   const [i, setI] = useState(0)
@@ -56,7 +58,7 @@ export default function CollectionCard({ product, index = 0 }) {
               src={src}
               alt={n === 0 ? product.name : `${product.name}, view ${n + 1}`}
               loading={index > 1 && n > 0 ? 'lazy' : undefined}
-              className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-700 ease-signature ${
+              className={`absolute inset-0 w-full h-full object-cover ${focusOf(n)} transition-opacity duration-700 ease-signature ${
                 n === i ? 'opacity-100' : 'opacity-0'
               }`}
             />
@@ -70,7 +72,7 @@ export default function CollectionCard({ product, index = 0 }) {
                 alt={n === 0 ? product.name : `${product.name}, view ${n + 1}`}
                 loading={n > 0 || index > 1 ? 'lazy' : undefined}
                 draggable="false"
-                className="w-full h-full object-cover object-top select-none"
+                className={`w-full h-full object-cover ${focusOf(n)} select-none`}
               />
             ))}
           </div>

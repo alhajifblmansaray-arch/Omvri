@@ -239,7 +239,7 @@ function Wishlist() {
             <img
               src={p.hero}
               alt={p.name}
-              className="w-full h-full object-cover object-top transition-transform duration-700 ease-signature group-hover:scale-[1.03]"
+              className={`w-full h-full object-cover ${p.heroFocus || 'object-top'} transition-transform duration-700 ease-signature group-hover:scale-[1.03]`}
             />
             <WishlistButton productId={p.id} className="absolute top-2 right-2 sm:top-3 sm:right-3 !w-10 !h-10 bg-white/85" />
           </div>
